@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en" data-title-tr="Snareline: çizgi çek, haritayı aç, Bekçileri kıstır">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Snareline: draw lines, claim the map, trap the Wardens</title>
+  <meta name="description" content="Snareline is an arcade area-capture game. Draw a line out from the edge, close it off, reveal the planet and trap the Wardens' ships. Free browser demo now, coming to iPhone and iPad.">
+  <meta name="theme-color" content="#04060c">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Snareline: arcade area capture">
+  <meta property="og:description" content="Draw lines, claim the map, trap the Wardens. Play the free browser demo.">
+  <meta property="og:image" content="https://snarelinegames.com/img/og.jpg">
+  <meta property="og:url" content="https://snarelinegames.com/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://snarelinegames.com/">
+  <link rel="icon" type="image/svg+xml" href="img/icon.svg">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="preload" href="fonts/oxanium-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/site.css">
+  <script src="js/site.js" defer></script>
+</head>
+<body class="room" id="top">
+  <a class="skip" href="#play"><span lang="en">Skip to the demo</span><span lang="tr">Demoya geç</span></a>
+
+  <div class="cabinet">
+
+    <!-- Marquee -->
+    <header class="marquee">
+      <nav class="marquee-nav" aria-label="Site" data-aria-en="Site" data-aria-tr="Site">
+        <a href="./" aria-current="page"><span lang="en">Home</span><span lang="tr">Ana sayfa</span></a>
+        <a href="privacy.html"><span lang="en">Privacy</span><span lang="tr">Gizlilik</span></a>
+        <a href="support.html"><span lang="en">Support</span><span lang="tr">Destek</span></a>
+        <div class="lang" role="radiogroup" aria-label="Language / Dil">
+          <input type="radio" name="lang" id="lang-en" value="en" checked><label for="lang-en">EN<span class="vh"> English</span></label>
+          <input type="radio" name="lang" id="lang-tr" value="tr"><label for="lang-tr">TR<span class="vh"> Türkçe</span></label>
+        </div>
+      </nav>
+      <h1 class="logo"><img src="img/logo.svg" width="692" height="155" alt="Snareline"></h1>
+      <p class="marquee-strip">
+        <span lang="en">Draw lines. Claim the map. Trap the Wardens.</span>
+        <span lang="tr">Çizgi çek. Haritayı aç. Bekçileri kıstır.</span>
+        <small><span lang="en">An arcade area-capture game · free demo in your browser</span><span lang="tr">Arcade alan kapatma oyunu · tarayıcıda ücretsiz demo</span></small>
+      </p>
+      <a class="start hero-play" href="play/" data-play>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+        <span lang="en">Play free demo</span><span lang="tr">Ücretsiz demoyu oyna</span>
+      </a>
+    </header>
+
+    <main id="main">
+    <!-- Screen -->
+    <section class="bezel" id="play" aria-label="Game screen" data-aria-en="Game screen" data-aria-tr="Oyun ekranı">
+      <div class="slide-dots" role="group" aria-controls="attract" aria-label="Choose screenshot" data-aria-en="Choose screenshot" data-aria-tr="Görsel seç" data-dots></div>
+      <div class="screen" data-screen>
+        <div class="attract" id="attract" data-attract aria-live="off" role="region" aria-roledescription="carousel" data-role-en="carousel" data-role-tr="görsel gösterisi" aria-label="Screenshots" data-aria-en="Screenshots" data-aria-tr="Ekran görüntüleri">
+          <figure class="slide is-on" role="group" aria-roledescription="slide" data-role-en="slide" data-role-tr="görsel" data-glow="var(--glow-boss)">
+            <img src="img/ekran-3-patron.webp" srcset="img/s/ekran-3-patron.webp 640w, img/ekran-3-patron.webp 1000w" sizes="(max-width: 1080px) 100vw, 980px" width="1000" height="625" alt="A boss ship with an orange spine fights over an icy planet as the player claims territory" data-alt-en="A boss ship with an orange spine fights over an icy planet as the player claims territory" data-alt-tr="Turuncu sırtlı bir patron gemisi buzlu bir gezegenin üstünde savaşırken oyuncu alan kapatıyor" fetchpriority="high">
+            <figcaption><span lang="en">Six bosses, each one guarding a sector.</span><span lang="tr">Altı patron, her biri bir sektörün bekçisi.</span></figcaption>
+          </figure>
+          <figure class="slide" role="group" aria-roledescription="slide" data-role-en="slide" data-role-tr="görsel" data-glow="var(--sec-5)">
+            <img src="img/oyun-deniz.webp" srcset="img/s/oyun-deniz.webp 640w, img/oyun-deniz.webp 1000w" sizes="(max-width: 1080px) 100vw, 980px" width="1000" height="625" alt="Ocean sector in play: a near-miss bonus and a combo pop up as the player claims ground under the waves" data-alt-en="Ocean sector in play: a near-miss bonus and a combo pop up as the player claims ground under the waves" data-alt-tr="Deniz sektöründe oyun: oyuncu dalgaların altında alan kapatırken kıl payı bonusu ve kombo çıkıyor" loading="lazy">
+            <figcaption><span lang="en">An ocean world, mapped one line at a time.</span><span lang="tr">Çizgi çizgi haritası çıkarılan bir okyanus dünyası.</span></figcaption>
+          </figure>
+          <figure class="slide" role="group" aria-roledescription="slide" data-role-en="slide" data-role-tr="görsel" data-glow="var(--sec-2)">
+            <img src="img/bos.svg" data-src="img/oyun-volkan.webp" data-srcset="img/s/oyun-volkan.webp 640w, img/oyun-volkan.webp 1000w" sizes="(max-width: 1080px) 100vw, 980px" width="1000" height="625" alt="Volcano sector in play: the player&#x27;s line runs between claimed walls toward a glowing lava field" data-alt-en="Volcano sector in play: the player&#x27;s line runs between claimed walls toward a glowing lava field" data-alt-tr="Volkan sektöründe oyun: oyuncunun çizgisi kapatılmış duvarların arasından parlayan lav alanına uzanıyor">
+            <figcaption><span lang="en">Every planet waits under the map until you claim it.</span><span lang="tr">Her gezegen, sen kapatana kadar haritanın altında bekler.</span></figcaption>
+          </figure>
+          <figure class="slide" role="group" aria-roledescription="slide" data-role-en="slide" data-role-tr="görsel" data-glow="var(--sec-6)">
+            <img src="img/bos.svg" data-src="img/oyun-orman.webp" data-srcset="img/s/oyun-orman.webp 640w, img/oyun-orman.webp 1000w" sizes="(max-width: 1080px) 100vw, 980px" width="1000" height="625" alt="Forest sector in play: a Warden ship and its swarm close in beside a claimed hillside" data-alt-en="Forest sector in play: a Warden ship and its swarm close in beside a claimed hillside" data-alt-tr="Orman sektöründe oyun: kapatılmış bir yamacın yanında bir Bekçi gemisi ve sürüsü yaklaşıyor">
+            <figcaption><span lang="en">The Wardens swarm, and your line is all you have.</span><span lang="tr">Bekçiler sarar; elinde yalnızca çizgin var.</span></figcaption>
+          </figure>
+          <figure class="slide" role="group" aria-roledescription="slide" data-role-en="slide" data-role-tr="görsel" data-glow="var(--sec-3)">
+            <img src="img/bos.svg" data-src="img/oyun-col.webp" data-srcset="img/s/oyun-col.webp 640w, img/oyun-col.webp 1000w" sizes="(max-width: 1080px) 100vw, 980px" width="1000" height="625" alt="Desert sector in play: a combo and a spark knocked out over a golden sandstorm field" data-alt-en="Desert sector in play: a combo and a spark knocked out over a golden sandstorm field" data-alt-tr="Çöl sektöründe oyun: altın renkli kum fırtınası sahasında bir kombo ve patlatılan bir kıvılcım">
+            <figcaption><span lang="en">Thirty levels across six alien sectors.</span><span lang="tr">Altı yabancı sektörde otuz bölüm.</span></figcaption>
+          </figure>
+        </div>
+        <div class="screen-start">
+          <button class="start" type="button" data-start>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+            <span lang="en">Play free demo</span><span lang="tr">Ücretsiz demoyu oyna</span>
+          </button>
+          <p class="start-note"><span lang="en">With sound · first 10 levels free</span><span lang="tr">Sesli · ilk 10 bölüm ücretsiz</span></p>
+        </div>
+        <div class="game" data-game hidden><p class="game-loading"><span lang="en">Loading the demo…</span><span lang="tr">Demo yükleniyor…</span></p></div>
+        <div class="scan" aria-hidden="true"></div>
+      </div>
+      <div class="game-bar" data-game-bar hidden>
+        <button type="button" data-full><span lang="en">Full screen</span><span lang="tr">Tam ekran</span></button>
+        <button type="button" data-exit><span lang="en">Exit game</span><span lang="tr">Oyundan çık</span></button>
+      </div>
+    </section>
+
+    <!-- Control panel -->
+    <section class="panel" aria-labelledby="howto">
+      <div class="panel-face">
+        <div class="buttons">
+          <a class="arcade-btn" href="play/" data-play>
+            <span class="cap" aria-hidden="true"></span>
+            <span class="arcade-label">
+              <strong><span lang="en">Play free demo</span><span lang="tr">Ücretsiz demoyu oyna</span></strong>
+              <small><span lang="en">10 levels · in your browser · no download</span><span lang="tr">10 bölüm · tarayıcıda · indirme yok</span><span class="touch-only"><span lang="en"> · turn your phone sideways</span><span lang="tr"> · telefonu yan çevir</span></span></small>
+            </span>
+          </a>
+          <a class="arcade-btn is-blue" href="#notify">
+            <span class="cap" aria-hidden="true"></span>
+            <span class="arcade-label">
+              <strong class="as-is"><span lang="en">iPhone &amp; iPad</span><span lang="tr">iPhone ve iPad</span></strong>
+              <small><span lang="en">Coming soon · get a launch note</span><span lang="tr">Yakında · çıkınca haber al</span></small>
+            </span>
+          </a>
+        </div>
+        <div class="card">
+          <h2 id="howto"><span lang="en">How to play</span><span lang="tr">Nasıl oynanır</span></h2>
+          <ul class="rules">
+            <li><span lang="en">Draw a line out from the edge and bring it back. Everything you close off is yours.</span><span lang="tr">Kenardan bir çizgi çek ve yeniden kenara bağla. Kapattığın her yer senin olur.</span></li>
+            <li><span lang="en">Leave a Warden ship in a small pocket and it is trapped for good.</span><span lang="tr">Bir Bekçi gemisini küçük bir cepte bırakırsan sonsuza dek kıstırırsın.</span></li>
+            <li><span lang="en">If an enemy touches your open line, you lose a life.</span><span lang="tr">Açık çizgine bir düşman değerse bir can gider.</span></li>
+          </ul>
+          <dl class="keys">
+            <div><dt><span lang="en">Touch</span><span lang="tr">Dokunmatik</span></dt><dd><span lang="en">Drag anywhere to move, double-tap to dash</span><span lang="tr">Ekranın herhangi bir yerini sürükle, atılmak için çift dokun</span></dd></div>
+            <div class="keys-kbd"><dt><span lang="en">Keyboard</span><span lang="tr">Klavye</span></dt><dd><span lang="en"><kbd>Arrow keys</kbd> to move, <kbd>Space</kbd> to dash</span><span lang="tr"><kbd>Yön tuşları</kbd> ile hareket, <kbd>Boşluk</kbd> ile atılma</span></dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cabinet body -->
+    <div class="body">
+
+      <!-- Story -->
+      <section class="story" aria-labelledby="story-h">
+        <figure class="story-band">
+          <img src="img/ada-bant.webp" srcset="img/s/ada-bant.webp 640w, img/ada-bant.webp 1000w" sizes="(max-width: 1080px) 100vw, 980px" width="1000" height="300" alt="Ada's red survey ship flying alone through a field of stars, from the game's opening" data-alt-en="Ada's red survey ship flying alone through a field of stars, from the game's opening" data-alt-tr="Oyunun açılışından: Ada'nın kırmızı keşif gemisi yıldızların arasında tek başına uçuyor" loading="lazy">
+        </figure>
+        <div class="story-words">
+          <div class="story-lead">
+            <h2 id="story-h"><span lang="en">Ada's ship crashed far from home.</span><span lang="tr">Ada'nın gemisi evinden çok uzakta düştü.</span></h2>
+            <blockquote class="quote">
+            <p><span lang="en">“My name is Ada. I'm a survey pilot. I map the places no one has been.”</span><span lang="tr">“Adım Ada. Keşif pilotuyum. Kimsenin gitmediği yerlerin haritasını ben çıkarırım.”</span></p>
+          </blockquote>
+          </div>
+          <div class="story-copy">
+            <p><span lang="en">The gates home only open into sectors that have been mapped. Six of them lie ahead, unknown, and the Wardens' fleet is waiting in every one. The game opens with Ada's story, and a ship's log entry closes every sector.</span><span lang="tr">Eve giden kapılar yalnızca haritası çıkarılmış sektörlere açılıyor. Önünde altı bilinmeyen sektör var ve her birinde Bekçilerin filosu bekliyor. Oyun Ada'nın hikâyesiyle açılır ve her sektör bir seyir defteri kaydıyla kapanır.</span></p>
+            <p class="quote-small"><span lang="en">“If you know the way back, you aren't lost.”</span><span lang="tr">“Dönüş yolunu biliyorsan kaybolmuş sayılmazsın.”</span></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- How a level plays -->
+      <section class="how" aria-labelledby="how-h">
+        <h2 id="how-h"><span lang="en">Every line is a risk.</span><span lang="tr">Her çizgi bir risk.</span></h2>
+        <p class="lede"><span lang="en">The further you go from the edge, the bigger the claim, and the longer your line stays open.</span><span lang="tr">Kenardan ne kadar uzaklaşırsan kapattığın alan o kadar büyür; ama çizgin de o kadar uzun süre açık kalır.</span></p>
+        <div class="how-grid">
+          <figure class="how-pic">
+            <img src="img/oyun-uzay.webp" srcset="img/s/oyun-uzay.webp 640w, img/oyun-uzay.webp 1000w" sizes="(max-width: 1080px) 100vw, 980px" width="1000" height="625" alt="Deep Space: the player's line is still open below a freshly claimed shape that scored a combo of three" data-alt-en="Deep Space: the player's line is still open below a freshly claimed shape that scored a combo of three" data-alt-tr="Derin Uzay: oyuncunun çizgisi, üçlü kombo yapan yeni kapatılmış şeklin altında hâlâ açık" loading="lazy">
+            <figcaption><span lang="en">Sector 1: a combo of three, and the line is already open again.</span><span lang="tr">1. sektör: üçlü kombo, ve çizgi şimdiden yeniden açık.</span></figcaption>
+          </figure>
+          <dl class="how-list">
+            <div><dt><span lang="en">Claim</span><span lang="tr">Kapat</span></dt><dd><span lang="en">Big shapes pay more, and claims made close together chain into a combo.</span><span lang="tr">Büyük şekil daha çok puan verir; art arda yaptığın kapatmalar komboya dönüşür.</span></dd></div>
+            <div><dt><span lang="en">Dash</span><span lang="tr">Atıl</span></dt><dd><span lang="en">A short burst of speed to slip past danger. Brush past an enemy and you earn a near-miss bonus.</span><span lang="tr">Tehlikeden sıyrılmak için kısa bir hız patlaması. Bir düşmanın yanından kıl payı geçersen bonus kazanırsın.</span></dd></div>
+            <div><dt><span lang="en">Power-ups and traps</span><span lang="tr">Güçlendirme ve tuzak</span></dt><dd><span lang="en">Six power-ups help you; from sector 2, five red traps work against you.</span><span lang="tr">Altı güçlendirme işine yarar; 2. sektörden itibaren beş kırmızı tuzak aleyhine çalışır.</span>
+              <details class="inline-more"><summary><span lang="en">See them all</span><span lang="tr">Hepsini gör</span></summary><p><span lang="en">Power-ups: speed, freeze, shield, slow, gun, extra life. Traps: gravity, alarm, fog, short circuit, static.</span><span lang="tr">Güçlendirmeler: hız, dondurma, kalkan, yavaşlatma, silah, fazladan can. Tuzaklar: çekim, alarm, sis, kısa devre, parazit.</span></p></details></dd></div>
+            <div><dt><span lang="en">Missions and stars</span><span lang="tr">Görev ve yıldız</span></dt><dd><span lang="en">Each level has a mission and three stars: finish it, beat the target time, don't die. Claim 90% of the map and a missed star comes back.</span><span lang="tr">Her bölümde bir görev ve üç yıldız var: bitir, hedef süreyi geç, ölme. Haritanın %90'ını kapatırsan kaçan bir yıldız geri gelir.</span></dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- Build -->
+      <section class="build" aria-labelledby="build-h">
+        <figure class="build-pic">
+          <img src="img/kesif.webp" srcset="img/s/kesif.webp 640w, img/kesif.webp 1000w" sizes="(max-width: 900px) 100vw, 460px" width="1000" height="625" alt="Choose an upgrade: Combo Master on the combo path, Greedy and Runner" data-alt-en="Choose an upgrade: Combo Master on the combo path, Greedy and Runner" data-alt-tr="Yükseltme seç: kombo yolunda Kombo ustası, Açgözlü ve Koşucu" loading="lazy">
+        </figure>
+        <div class="build-copy">
+          <h2 id="build-h"><span lang="en">Build a different run every time.</span><span lang="tr">Her seferinde başka bir oyun kur.</span></h2>
+          <p><span lang="en">After each level, pick one of three upgrades. There are 26 of them, and cards on the same path work together.</span><span lang="tr">Her bölümden sonra üç yükseltmeden birini seç. Toplam 26 yükseltme var ve aynı yoldaki kartlar birbirini tamamlar.</span></p>
+          <ul class="paths">
+            <li data-p="line"><strong><span lang="en">Line</span><span lang="tr">Çizgi</span></strong><span><span lang="en">Nimble, Steel Line, Hot Line</span><span lang="tr">Çevik, Çelik hat, Sıcak hat</span></span></li>
+            <li data-p="combo"><strong><span lang="en">Combo</span><span lang="tr">Kombo</span></strong><span><span lang="en">Combo Master, Chain Reaction</span><span lang="tr">Kombo ustası, Zincirleme</span></span></li>
+            <li data-p="gun"><strong><span lang="en">Gun</span><span lang="tr">Silah</span></strong><span><span lang="en">Gunner, Scavenger</span><span lang="tr">Nişancı, Hurdacı</span></span></li>
+            <li data-p="dash"><strong><span lang="en">Dash</span><span lang="tr">Atılma</span></strong><span><span lang="en">Twin Dash, Spark Hunter, Afterburner</span><span lang="tr">İkiz atılma, Kıvılcım avcısı, Art yakıcı</span></span></li>
+          </ul>
+          <p class="fine"><span lang="en">Plus Radar, Second Chance, Spare Reactor, Greedy, Magnet and more.</span><span lang="tr">Ayrıca Radar, İkinci şans, Yedek reaktör, Açgözlü, Mıknatıs ve daha fazlası.</span></p>
+        </div>
+      </section>
+
+      <!-- Sector selector: works without JavaScript -->
+      <section class="sectors" aria-labelledby="sectors">
+        <h2 id="sectors"><span lang="en">Six sectors. Thirty levels. Six bosses.</span><span lang="tr">Altı sektör. Otuz bölüm. Altı patron.</span></h2>
+        <p class="lede"><span lang="en">Five sectors add a rule of their own, and each one has an upgrade that counters it. Pick a sector:</span><span lang="tr">Beş sektörün kendi kuralı var ve her birine karşı bir yükseltme bulunur. Bir sektör seç:</span></p>
+        <div class="selector" role="radiogroup" aria-label="Pick a sector" data-aria-en="Pick a sector" data-aria-tr="Bir sektör seç">
+          <input type="radio" name="sec" id="sec-1" aria-label="Sector 1: Deep Space" data-aria-en="Sector 1: Deep Space" data-aria-tr="Sektör 1: Derin Uzay"><input type="radio" name="sec" id="sec-2" aria-label="Sector 2: Volcano" data-aria-en="Sector 2: Volcano" data-aria-tr="Sektör 2: Volkan" checked><input type="radio" name="sec" id="sec-3" aria-label="Sector 3: Desert" data-aria-en="Sector 3: Desert" data-aria-tr="Sektör 3: Çöl"><input type="radio" name="sec" id="sec-4" aria-label="Sector 4: Polar" data-aria-en="Sector 4: Polar" data-aria-tr="Sektör 4: Kutup"><input type="radio" name="sec" id="sec-5" aria-label="Sector 5: Ocean" data-aria-en="Sector 5: Ocean" data-aria-tr="Sektör 5: Deniz"><input type="radio" name="sec" id="sec-6" aria-label="Sector 6: Forest" data-aria-en="Sector 6: Forest" data-aria-tr="Sektör 6: Orman">
+          <div class="sel-tabs" aria-hidden="true">
+            <label for="sec-1" data-s="1"><b>1</b><span lang="en">Deep Space</span><span lang="tr">Derin Uzay</span></label>
+            <label for="sec-2" data-s="2"><b>2</b><span lang="en">Volcano</span><span lang="tr">Volkan</span></label>
+            <label for="sec-3" data-s="3"><b>3</b><span lang="en">Desert</span><span lang="tr">Çöl</span></label>
+            <label for="sec-4" data-s="4"><b>4</b><span lang="en">Polar</span><span lang="tr">Kutup</span></label>
+            <label for="sec-5" data-s="5"><b>5</b><span lang="en">Ocean</span><span lang="tr">Deniz</span></label>
+            <label for="sec-6" data-s="6"><b>6</b><span lang="en">Forest</span><span lang="tr">Orman</span></label>
+          </div>
+          <div class="sel-screen"><div class="sel-panels">
+            <article class="sel-panel" data-s="1">
+              <img src="img/s1-temel.webp" srcset="img/s/s1-temel.webp 640w, img/s1-temel.webp 1000w" sizes="(max-width: 1080px) 100vw, 980px" width="1000" height="625" alt="Deep Space level in play" data-alt-en="Deep Space level in play" data-alt-tr="Oynanan bir Derin Uzay bölümü" loading="lazy">
+              <div class="sel-info"><h3><span lang="en">Deep Space</span><span lang="tr">Derin Uzay</span></h3><p class="sel-rule"><span lang="en">No extra rule</span><span lang="tr">Ek kural yok</span></p><p><span lang="en">Learn the line, meet the Wardens' vanguard, open the first gate.</span><span lang="tr">Çizgiyi öğren, Bekçilerin öncüsüyle tanış, ilk kapıyı aç.</span></p></div>
+            </article>
+            <article class="sel-panel" data-s="2">
+              <img src="img/s2-lav.webp" srcset="img/s/s2-lav.webp 640w, img/s2-lav.webp 1000w" sizes="(max-width: 1080px) 100vw, 980px" width="1000" height="625" alt="Volcano level: a red lava ring about to erupt next to the player's line" data-alt-en="Volcano level: a red lava ring about to erupt next to the player's line" data-alt-tr="Volkan bölümü: oyuncunun çizgisinin yanında patlamak üzere olan kırmızı bir lav halkası" loading="lazy">
+              <div class="sel-info"><h3><span lang="en">Volcano</span><span lang="tr">Volkan</span></h3><p class="sel-rule"><span lang="en">Lava eruption</span><span lang="tr">Lav püskürmesi</span></p><p><span lang="en">A red ring is about to erupt; don't be inside it while drawing.</span><span lang="tr">Kırmızı halka az sonra patlar; çizgi çekerken içinde kalma.</span></p><p class="sel-counter"><span lang="en">Counter: Heat Shield</span><span lang="tr">Karşılığı: Isı zırhı</span></p></div>
+            </article>
+            <article class="sel-panel" data-s="3">
+              <img src="img/s3-kum.webp" srcset="img/s/s3-kum.webp 640w, img/s3-kum.webp 1000w" sizes="(max-width: 1080px) 100vw, 980px" width="1000" height="625" alt="Desert level: a sandstorm blurs the field" data-alt-en="Desert level: a sandstorm blurs the field" data-alt-tr="Çöl bölümü: kum fırtınası sahayı bulandırıyor" loading="lazy">
+              <div class="sel-info"><h3><span lang="en">Desert</span><span lang="tr">Çöl</span></h3><p class="sel-rule"><span lang="en">Sandstorm</span><span lang="tr">Kum fırtınası</span></p><p><span lang="en">Storms blow in now and then and blur the field.</span><span lang="tr">Ara ara fırtına çıkar ve saha bulanır.</span></p><p class="sel-counter"><span lang="en">Counter: Sand Visor</span><span lang="tr">Karşılığı: Kum vizörü</span></p></div>
+            </article>
+            <article class="sel-panel" data-s="4">
+              <img src="img/s4-buz.webp" srcset="img/s/s4-buz.webp 640w, img/s4-buz.webp 1000w" sizes="(max-width: 1080px) 100vw, 980px" width="1000" height="625" alt="Polar level: the ship slides on ice while drawing" data-alt-en="Polar level: the ship slides on ice while drawing" data-alt-tr="Kutup bölümü: gemi çizgi çekerken buzda kayıyor" loading="lazy">
+              <div class="sel-info"><h3><span lang="en">Polar</span><span lang="tr">Kutup</span></h3><p class="sel-rule"><span lang="en">Ice slide</span><span lang="tr">Buzda kayma</span></p><p><span lang="en">While drawing, your ship won't stop; it slides the way you left it.</span><span lang="tr">Çizgi çekerken gemi durmaz; bıraktığın yönde kayar.</span></p><p class="sel-counter"><span lang="en">Counter: Ice Grips</span><span lang="tr">Karşılığı: Buz paleti</span></p></div>
+            </article>
+            <article class="sel-panel" data-s="5">
+              <img src="img/s5-akinti.webp" srcset="img/s/s5-akinti.webp 640w, img/s5-akinti.webp 1000w" sizes="(max-width: 1080px) 100vw, 980px" width="1000" height="625" alt="Ocean level: 'Current: enemies speeding up' over an underwater field" data-alt-en="Ocean level: 'Current: enemies speeding up' over an underwater field" data-alt-tr="Deniz bölümü: su altı sahasının üstünde akıntı uyarısı, düşmanlar hızlanıyor" loading="lazy">
+              <div class="sel-info"><h3><span lang="en">Ocean</span><span lang="tr">Deniz</span></h3><p class="sel-rule"><span lang="en">Current</span><span lang="tr">Akıntı</span></p><p><span lang="en">Enemies speed up when the current comes.</span><span lang="tr">Akıntı geldiğinde düşmanlar hızlanır.</span></p><p class="sel-counter"><span lang="en">Counter: Anchor Field</span><span lang="tr">Karşılığı: Çapa alanı</span></p></div>
+            </article>
+            <article class="sel-panel" data-s="6">
+              <img src="img/s6-takviye.webp" srcset="img/s/s6-takviye.webp 640w, img/s6-takviye.webp 1000w" sizes="(max-width: 1080px) 100vw, 980px" width="1000" height="625" alt="Forest level: Warden reinforcements swarm around the player" data-alt-en="Forest level: Warden reinforcements swarm around the player" data-alt-tr="Orman bölümü: Bekçi takviyeleri oyuncunun çevresini sarıyor" loading="lazy">
+              <div class="sel-info"><h3><span lang="en">Forest</span><span lang="tr">Orman</span></h3><p class="sel-rule"><span lang="en">Reinforcements</span><span lang="tr">Takviye</span></p><p><span lang="en">The longer you take, the more reinforcements the Wardens get.</span><span lang="tr">Oyalandıkça Bekçilere takviye gelir.</span></p><p class="sel-counter"><span lang="en">Counter: Signal Jammer</span><span lang="tr">Karşılığı: Sinyal kesici</span></p></div>
+            </article>
+          </div></div>
+        </div>
+      </section>
+
+      <!-- Bosses -->
+      <section class="bosses" aria-labelledby="boss-h">
+        <div class="bosses-head">
+          <h2 id="boss-h"><span lang="en">Every sector ends with a boss.</span><span lang="tr">Her sektör bir patronla biter.</span></h2>
+          <p><span lang="en">Break its reactors, enclose the parts it sheds without touching them, and keep it off your line.</span><span lang="tr">Reaktörlerini kır, düşürdüğü parçalara değmeden etrafını kapat ve onu çizginden uzak tut.</span></p>
+        </div>
+        <div class="filmstrip is-lead">
+          <figure><img src="img/patron-6.webp" srcset="img/s/patron-6.webp 640w, img/patron-6.webp 1000w" sizes="(max-width: 1080px) 100vw, 980px" width="1000" height="625" alt="A boss surrounded by a ring of reactors in the Forest sector" data-alt-en="A boss surrounded by a ring of reactors in the Forest sector" data-alt-tr="Orman sektöründe reaktör halkasıyla çevrili bir patron" loading="lazy"><figcaption><span lang="en">Break the reactors</span><span lang="tr">Reaktörleri kır</span></figcaption></figure>
+          <figure><img src="img/patron-giris.webp" srcset="img/s/patron-giris.webp 640w, img/patron-giris.webp 1000w" sizes="(max-width: 640px) 100vw, (max-width: 900px) 32vw, 330px" width="1000" height="625" alt="Boss warning card: Polar, Convoy" data-alt-en="Boss warning card: Polar, Convoy" data-alt-tr="Patron uyarı kartı: Kutup, Konvoy" loading="lazy"><figcaption><span lang="en">The warning</span><span lang="tr">Uyarı</span></figcaption></figure>
+          <figure><img src="img/patron-5.webp" srcset="img/s/patron-5.webp 640w, img/patron-5.webp 1000w" sizes="(max-width: 640px) 100vw, (max-width: 900px) 32vw, 330px" width="1000" height="625" alt="A boss sheds a glowing part: enclose it without touching" data-alt-en="A boss sheds a glowing part: enclose it without touching" data-alt-tr="Patron parlayan bir parça düşürüyor: ona değmeden etrafını kapat" loading="lazy"><figcaption><span lang="en">Enclose what it drops</span><span lang="tr">Düşürdüğünü kapat</span></figcaption></figure>
+          <figure><img src="img/patron-3.webp" srcset="img/s/patron-3.webp 640w, img/patron-3.webp 1000w" sizes="(max-width: 640px) 100vw, (max-width: 900px) 32vw, 330px" width="1000" height="625" alt="A desert boss fight while claiming territory" data-alt-en="A desert boss fight while claiming territory" data-alt-tr="Alan kapatırken çölde bir patron savaşı" loading="lazy"><figcaption><span lang="en">Claim while it hunts</span><span lang="tr">O avlanırken alan kapat</span></figcaption></figure>
+        </div>
+      </section>
+
+      <!-- Mid-page: one more way in -->
+      <div class="insert-coin">
+        <p><span lang="en">The first ten levels are free in your browser. No download, no account.</span><span lang="tr">İlk on bölüm tarayıcında ücretsiz. İndirme yok, hesap yok.</span></p>
+        <a class="arcade-btn is-door" href="play/" data-play>
+          <span class="cap" aria-hidden="true"></span>
+          <span class="arcade-label"><strong><span lang="en">Play free demo</span><span lang="tr">Ücretsiz demoyu oyna</span></strong></span>
+        </a>
+      </div>
+
+      <!-- Keep playing: three modes, each its own little cabinet -->
+      <section class="play-on" aria-labelledby="play-on-h">
+        <h2 id="play-on-h"><span lang="en">The story ends. The game doesn't.</span><span lang="tr">Hikâye biter. Oyun bitmez.</span></h2>
+        <p class="lede"><span lang="en">Three things to do once the campaign is done, and more besides. All of it works offline.</span><span lang="tr">Kampanya bitince yapılacak üç şey ve dahası. Hepsi internetsiz çalışır.</span></p>
+        <div class="modes-row">
+          <article class="mode is-race">
+            <figure class="mode-pic"><img src="img/mod-yaris.webp" srcset="img/s/mod-yaris.webp 420w, img/mod-yaris.webp 720w" sizes="(max-width: 900px) 100vw, 320px" width="720" height="450" alt="Level result: 97.6 percent of the map, time, bonus, three stars and the mission complete" data-alt-en="Level result: 97.6 percent of the map, time, bonus, three stars and the mission complete" data-alt-tr="Bölüm sonucu: haritanın yüzde 97,6'sı, süre, bonus, üç yıldız ve görev tamam" loading="lazy"></figure>
+            <h3><span lang="en">Race: beat your best</span><span lang="tr">Yarış: rekorunu geç</span></h3>
+            <p><span lang="en">Replay any level you've finished on the same field with the same ship, and chase your own best, offline.</span><span lang="tr">Bitirdiğin her bölümü aynı sahada, aynı gemiyle yeniden oyna ve internetsiz, kendi rekorunu kovala.</span></p>
+            <details class="mode-more">
+              <summary><span lang="en">How Race works</span><span lang="tr">Yarış nasıl işler</span></summary>
+              <p class="fine"><span lang="en">The field is laid out the same way every time and the ship flies with a fixed set of upgrades instead of yours, so the score shows only how you played. Your records stay on your device; on iPhone and iPad, Game Center adds a leaderboard for each level, plus daily and stars boards.</span><span lang="tr">Saha her seferinde aynı düzenle kurulur ve gemi senin yükseltmelerin yerine sabit bir donanımla uçar; skor yalnızca nasıl oynadığını gösterir. Rekorların cihazında kalır; iPhone ve iPad'de Game Center her bölüme bir sıralama ekler, ayrıca günlük ve yıldız sıralaması gelir.</span></p>
+            </details>
+          </article>
+          <article class="mode is-exp">
+            <figure class="mode-pic"><img src="img/mod-kesif.webp" srcset="img/s/mod-kesif.webp 420w, img/mod-kesif.webp 840w" sizes="(max-width: 900px) 100vw, 320px" width="840" height="524" alt="Choose a route: Glass Ship, Time Pressure or Quiet Route" data-alt-en="Choose a route: Glass Ship, Time Pressure or Quiet Route" data-alt-tr="Rota seç: Camdan gemi, Zaman baskısı ya da Sessiz rota" loading="lazy"></figure>
+            <h3><span lang="en">Expedition: how far can you go?</span><span lang="tr">Keşif: ne kadar uzağa gidebilirsin?</span></h3>
+            <p><span lang="en">An endless run of stages. Before each one you choose a route: a quiet one, or a risky one that pays more.</span><span lang="tr">Aşamalardan oluşan sonsuz bir tur. Her aşamadan önce bir rota seçersin: sakin olanı ya da daha çok kazandıran riskli olanı.</span></p>
+            <details class="mode-more">
+              <summary><span lang="en">The six routes</span><span lang="tr">Altı rota</span></summary>
+              <ul class="routes">
+              <li><strong><span lang="en">Glass Ship</span><span lang="tr">Camdan gemi</span></strong><span><span lang="en">One life for this stage</span><span lang="tr">Bu aşamada tek can</span></span></li>
+              <li><strong><span lang="en">Time Pressure</span><span lang="tr">Zaman baskısı</span></strong><span><span lang="en">Half the time</span><span lang="tr">Süre yarıya iner</span></span></li>
+              <li><strong><span lang="en">Dark Zone</span><span lang="tr">Karanlık bölge</span></strong><span><span lang="en">Fog all stage long</span><span lang="tr">Sis aşama boyunca kalkmaz</span></span></li>
+              <li><strong><span lang="en">Double Boss</span><span lang="tr">Çifte patron</span></strong><span><span lang="en">The next stage is a boss</span><span lang="tr">Sıradaki aşama patron</span></span></li>
+              <li><strong><span lang="en">Quiet Route</span><span lang="tr">Sessiz rota</span></strong><span><span lang="en">No conditions, no reward</span><span lang="tr">Koşul yok, ödül yok</span></span></li>
+              <li><strong><span lang="en">Full Cargo</span><span lang="tr">Yüklü ambar</span></strong><span><span lang="en">No power-ups, score ×2</span><span lang="tr">Güçlendirme yok, puan ×2</span></span></li>
+            </ul>
+            </details>
+          </article>
+          <article class="mode is-hangar">
+            <figure class="mode-pic"><img src="img/mod-hangar.webp" srcset="img/s/mod-hangar.webp 420w, img/mod-hangar.webp 880w" sizes="(max-width: 900px) 100vw, 320px" width="880" height="550" alt="Hangar, ship tab: Crimson, Ice, Forest, Ultraviolet and Gold ships" data-alt-en="Hangar, ship tab: Crimson, Ice, Forest, Ultraviolet and Gold ships" data-alt-tr="Hangar, gemi sekmesi: Kızıl, Buz, Orman, Morötesi ve Altın gemiler" loading="lazy"></figure>
+            <h3><span lang="en">Hangar: stars buy style</span><span lang="tr">Hangar: yıldızlar tarz satın alır</span></h3>
+            <p><span lang="en">Stars you earn unlock the Hangar. Missions earn nova, the currency you spend in its Workshop.</span><span lang="tr">Kazandığın yıldızlar Hangar'ı açar. Görevler, Atölye'de harcadığın para birimi olan nova'yı kazandırır.</span></p>
+            <details class="mode-more">
+              <summary><span lang="en">Ships, lines, Workshop and awards</span><span lang="tr">Gemiler, çizgiler, Atölye ve başarımlar</span></summary>
+              <ul class="routes">
+              <li><strong><span lang="en">Ships</span><span lang="tr">Gemiler</span></strong><span><span lang="en">Crimson, Ice, Forest, Ultraviolet, Gold</span><span lang="tr">Kızıl, Buz, Orman, Morötesi, Altın</span></span></li>
+              <li><strong><span lang="en">Lines</span><span lang="tr">Çizgiler</span></strong><span><span lang="en">White, Ice Blue, Neon Pink, Acid Green, Gold</span><span lang="tr">Beyaz, Buz mavisi, Neon pembe, Asit yeşili, Altın</span></span></li>
+              <li><strong><span lang="en">Workshop</span><span lang="tr">Atölye</span></strong><span><span lang="en">Lasting upgrades for hull and engine</span><span lang="tr">Gövde ve motor için kalıcı geliştirmeler</span></span></li>
+              <li><strong><span lang="en">Star path</span><span lang="tr">Yıldız yolu</span></strong><span><span lang="en">Rewards as your stars add up</span><span lang="tr">Yıldızın arttıkça gelen ödüller</span></span></li>
+              <li><strong><span lang="en">Awards</span><span lang="tr">Başarımlar</span></strong><span><span lang="en">16 to unlock</span><span lang="tr">Açılacak 16 başarım</span></span></li>
+            </ul>
+            </details>
+          </article>
+        </div>
+        <h3 class="also-h"><span lang="en">Also in the game</span><span lang="tr">Oyunda ayrıca</span></h3>
+        <ul class="also">
+          <li><strong><span lang="en">Daily level</span><span lang="tr">Günlük bölüm</span></strong><span><span lang="en">A new field every day, built from the date so everyone gets the same one, with streak rewards.</span><span lang="tr">Her gün tarihten kurulan yeni bir saha; herkes aynısını oynar, seri ödülleri de var.</span></span></li>
+          <li><strong><span lang="en">Endless &amp; Hard</span><span lang="tr">Sonsuz ve Zor</span></strong><span><span lang="en">Unlocked once the story is done. Hard mode stars count separately.</span><span lang="tr">Hikâye bitince açılır. Zor modun yıldızları ayrı sayılır.</span></span></li>
+          <li><strong><span lang="en">Share your run</span><span lang="tr">Turunu paylaş</span></strong><span><span lang="en">Your results make a card you can send to a friend.</span><span lang="tr">Sonuçların, arkadaşına gönderebileceğin bir karta dönüşür.</span></span></li>
+        </ul>
+      </section>
+
+      <!-- Comfort -->
+      <section class="comfort" aria-labelledby="comfort-h">
+        <h2 id="comfort-h"><span lang="en">Plays your way</span><span lang="tr">Senin istediğin gibi</span></h2>
+        <div class="comfort-groups">
+          <div class="comfort-group">
+            <h3><svg class="h-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span lang="en">Private</span><span lang="tr">Gizlilik</span></h3>
+            <ul>
+            <li><span lang="en">No account, no ads, no data collected</span><span lang="tr">Hesap yok, reklam yok, veri toplanmaz</span></li>
+            <li><span lang="en">Plays fully offline</span><span lang="tr">Tamamen internetsiz oynanır</span></li>
+            </ul>
+          </div>
+          <div class="comfort-group">
+            <h3><svg class="h-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span lang="en">Comfortable</span><span lang="tr">Rahat</span></h3>
+            <ul>
+            <li><span lang="en">Reduce Motion: no shake, no flashing</span><span lang="tr">Hareketi Azalt: sarsıntı ve yanıp sönme yok</span></li>
+            <li><span lang="en">Left-handed touch controls</span><span lang="tr">Solak dokunmatik düzen</span></li>
+            <li><span lang="en">Vibration on or off</span><span lang="tr">Titreşim açık ya da kapalı</span></li>
+            </ul>
+          </div>
+          <div class="comfort-group">
+            <h3><svg class="h-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg><span lang="en">Sound and language</span><span lang="tr">Ses ve dil</span></h3>
+            <ul>
+            <li><span lang="en">A music track for every sector</span><span lang="tr">Her sektöre ayrı müzik</span></li>
+            <li><span lang="en">Separate music and effects volume</span><span lang="tr">Müzik ve efekt sesi ayrı ayrı</span></li>
+            <li><span lang="en">English and Turkish</span><span lang="tr">Türkçe ve İngilizce</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Coin door -->
+      <section class="door" id="notify" aria-labelledby="notify-h">
+        <div class="door-slot">
+          <h2 id="notify-h"><span lang="en">Coming to iPhone and iPad</span><span lang="tr">iPhone ve iPad'e geliyor</span></h2>
+          <p><span lang="en">Want a note when it lands on the App Store? Drop your email in the slot.</span><span lang="tr">App Store'a çıktığında haber almak ister misin? E-postanı yuvaya at.</span></p>
+          <form class="coin" data-coin data-js-only hidden novalidate>
+            <label for="coin-mail" class="coin-label"><span lang="en">Your email</span><span lang="tr">E-posta adresin</span></label>
+            <input id="coin-mail" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="coin-err coin-msg coin-fine" data-ph-en="you@mail.com" data-ph-tr="sen@posta.com" placeholder="you@mail.com">
+            <button type="submit"><span lang="en">Notify me</span><span lang="tr">Haber ver</span></button>
+          </form>
+          <noscript><p class="fine"><span lang="en">Scripts are off: write to <a href="mailto:uuraydin87@gmail.com?subject=Snareline%20iOS%3A%20notify%20me">uuraydin87@gmail.com</a> and we will tell you when it ships.</span><span lang="tr">Betikler kapalı: <a href="mailto:uuraydin87@gmail.com?subject=Snareline%20iOS%3A%20notify%20me">uuraydin87@gmail.com</a> adresine yaz, çıkınca haber verelim.</span></p></noscript>
+          <div class="door-note" data-js-only hidden>
+            <p class="coin-err" id="coin-err" data-coin-err role="alert"></p>
+            <p class="coin-msg" id="coin-msg" data-coin-msg role="status" aria-live="polite"></p>
+            <p class="fine" id="coin-fine"><span lang="en">This opens your mail app with a ready message to us. We use it only to tell you about the launch.</span><span lang="tr">Bu, mail uygulamanı bize hazır bir mesajla açar. Adresini yalnızca çıkışı haber vermek için kullanırız.</span></p>
+          </div>
+        </div>
+        <div class="door-slot is-alt">
+          <h2><span lang="en">Can't wait?</span><span lang="tr">Bekleyemiyor musun?</span></h2>
+          <p><span lang="en">The first 10 levels are free in your browser right now. Leave a comment on itch.io after: even one line shapes the full game.</span><span lang="tr">İlk 10 bölüm şu an tarayıcında ücretsiz. Sonra itch.io'ya bir yorum bırak: tek bir satır bile tam oyunu şekillendirir.</span></p>
+          <a class="arcade-btn is-door" href="play/" data-play>
+            <span class="cap" aria-hidden="true"></span>
+            <span class="arcade-label"><strong><span lang="en">Play free demo</span><span lang="tr">Ücretsiz demoyu oyna</span></strong></span>
+          </a>
+          <a class="door-link" href="https://uguraydinn.itch.io/snareline" rel="noopener">
+            <span lang="en">Comment on itch.io</span><span lang="tr">itch.io'da yorum yaz</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+          </a>
+        </div>
+      </section>
+    </div>
+    </main>
+
+    <footer class="base" id="base">
+      <p>© 2026 Snareline Games</p>
+      <nav aria-label="Footer" data-aria-en="Footer" data-aria-tr="Alt bilgi">
+        <a href="./" aria-current="page"><span lang="en">Home</span><span lang="tr">Ana sayfa</span></a>
+        <a href="privacy.html"><span lang="en">Privacy policy</span><span lang="tr">Gizlilik politikası</span></a>
+        <a href="support.html"><span lang="en">Support</span><span lang="tr">Destek</span></a>
+        <a href="mailto:uuraydin87@gmail.com">uuraydin87@gmail.com</a>
+        <a href="#top"><span lang="en">Back to top</span><span lang="tr">Başa dön</span></a>
+      </nav>
+    </footer>
+  </div>
+</body>
+</html>

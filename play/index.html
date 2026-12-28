@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'sha256-gtwjkPLL4X0CykjO+8G7/YA/QoAr1y2MeSGomzgPeeg='; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <title>Snareline</title>
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <!-- Ana ekrana eklenince adres çubuğu olmadan, tam ekran açılır (iPhone: Paylaş > Ana Ekrana Ekle) -->
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Snareline" />
+    <meta name="theme-color" content="#060912" />
+    <style>
+      :root { color-scheme: dark;
+        /* çentik ve ana ekran çubuğu için güvenli boşluklar */
+        --padx: max(var(--gap), env(safe-area-inset-left), env(safe-area-inset-right));
+        --padt: max(var(--gap), env(safe-area-inset-top)); --padb: max(var(--gap), calc(env(safe-area-inset-bottom, 0px) - 12px)); --hud: 46px; --side: 0px; --gap: 8px; --line: #2c4a7a; --panel: #0b1226; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; position: fixed; inset: 0; width: 100%; background: #060912; color: #e8ecf5;
+        font-family: "Oxanium Variable", "Segoe UI", system-ui, sans-serif; overflow: hidden;
+        touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none;
+        -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+
+      /* Yerleşim: oyun alanı ekranın izin verdiği en büyük 8:5 dikdörtgen; üst şerit ona yapışık.
+         Geniş ekranda artan yatay boşluk iki yan panele ayrılır, dar ekranda paneller gizlenir. */
+      /* Alt boşluk: iPhone yatayken ana ekran çizgisi için 21 px ayırır, üstte ise pay yoktur; tamamı bırakılınca saha yukarı
+         yapışık, altı boş görünüyordu. Çizginin kendisi kenardan ~8 px içeride durur: payın 12 px'i sahaya geri verilir. */
+      /* Ekran yüksekliği: yeni Safari'de adres çubuğunu hesaba katan dvh, eskisinde (15.4 öncesi) vh */
+      :root { --vh: 100vh; }
+      @supports (height: 100dvh) { :root { --vh: 100dvh; } }
+      #app { height: var(--vh); display: flex; align-items: center; justify-content: center;
+        gap: var(--gap); padding: var(--padt) var(--padx) var(--padb); }
+      #stage { --w: min(100vw - 2 * var(--padx) - 2 * var(--side), (var(--vh) - var(--padt) - var(--padb) - var(--hud)) * 1.6);
+        width: var(--w); flex: none; display: flex; flex-direction: column;
+        border: 1px solid var(--line); border-radius: 8px; overflow: hidden; box-shadow: 0 10px 40px #000a; }
+      .side { display: none; }
+      @media (min-aspect-ratio: 19/10) and (min-width: 1100px) {
+        :root { --side: 216px; --gap: 12px; }
+        .side { display: flex; flex-direction: column; gap: 10px; width: 204px; flex: none;
+          height: calc(var(--hud) + (min(100vw - 2 * var(--padx) - 2 * var(--side), (var(--vh) - var(--padt) - var(--padb) - var(--hud)) * 1.6)) / 1.6); }
+        #fx { display: none; } /* etkin güçlendirmeler sağ panelde */
+      }
+
+      #hud { height: var(--hud); flex: none; display: flex; align-items: center; gap: clamp(8px, 1.6vw, 18px);
+        padding: 0 clamp(8px, 1.4vw, 16px); background: linear-gradient(#101a36, var(--panel));
+        border-bottom: 1px solid var(--line); font-size: clamp(13px, 1.5vw, 17px);
+        font-variant-numeric: tabular-nums; white-space: nowrap; }
+      #hud b { color: #ff4d8d; }
+      /* üst şerit kutucukları: küçük başlık + değer; değer büyüse de düzen kaymaz */
+      .hb { display: flex; flex-direction: column; justify-content: center; gap: 3px; line-height: 1; flex: none; }
+      .hb small { font-size: 10px; letter-spacing: .12em; color: #8fa3c8; font-weight: 700; }
+      .hb.grow { flex: 1; min-width: 70px; }
+      /* değer satırı hep aynı yükseklikte: boş kalsa da (can 0) başlık yerinden oynamaz */
+      .hb > :not(small) { height: 18px; display: flex; align-items: center; }
+      #score { min-width: 7ch; }
+      #lives { min-width: 3.4em; white-space: nowrap; }
+      #pctbar { height: 18px; border-radius: 4px;
+        background: #0a1024 url(img/ui/bar_bg.png) center / 100% 100% no-repeat;
+        position: relative; overflow: hidden;
+        touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none;
+        -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+      #pctfill { position: absolute; inset: 2px auto 2px 2px; width: 0%; max-width: calc(100% - 6px); border-radius: 2px;
+        background: linear-gradient(#ff8ab3, #ff4d8d 45%, #c81e62); box-shadow: 0 0 8px #ff4d8d; transition: width .25s; }
+      #pctmark { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; opacity: .8; }
+      #pcttxt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; line-height: 1; padding-top: 1px;
+        color: #fff; text-shadow: 0 0 3px #000; }
+      .ic { height: 1.25em; width: auto; vertical-align: -0.25em; margin-right: 2px; }
+      #lives .ic { height: 1.4em; filter: hue-rotate(125deg) saturate(1.5) brightness(1.08); } /* mavi kalp görseli pembeye çevrilir */
+      #lives .ic.off { opacity: .28; filter: grayscale(1); }
+      .bad { color: #ff6b6b; }
+      .bad .ic { filter: drop-shadow(0 0 3px #ff3b3b); }
+      #snd { display: flex; gap: 4px; }
+      #snd button { background: none; border: 0; padding: 0; cursor: pointer; line-height: 0; }
+      #snd img { height: 28px; width: auto; display: block; }
+      #snd button.off img { opacity: .3; filter: grayscale(1); }
+      canvas { width: 100%; aspect-ratio: 8 / 5; touch-action: none; display: block; background: #000; }
+      @media (max-width: 560px) { .skorlbl { display: none; } :root { --hud: 40px; } }
+      /* telefon (yatay): ince şerit, kısa yazılar */
+      .sht { display: none; }
+      @media (max-width: 900px), (max-height: 480px) {
+        :root { --hud: 38px; --gap: 4px; }
+        .lng, .skorlbl { display: none; } .sht { display: inline; }
+        #snd img { height: 26px; }
+        .hb { gap: 2px; } .hb small { font-size: 9px; } .hb > :not(small), #pctbar { height: 16px; } #pcttxt { font-size: 11px; }
+      }
+      #snd { gap: 6px; }
+      #foot { display: none; } /* yalnızca iPad düzeninde: sahanın altındaki bantta bölüm adı */
+      .tab { display: none !important; } /* yalnızca iPad kenar çubuklarında görünen kutular */
+      .ro { display: none !important; } /* yalnızca kenar çubuklarında görünen öğeler */
+      /* masaüstü şeridinde de: atılma hazır mı, kaç dirilme hakkı kaldı (telefonda kenar çubuğunda zaten var). Yalnız fareli geniş pencerede: telefon ve tablet düzenine dokunmaz */
+      @media (orientation: landscape) and (min-height: 501px) and (pointer: fine) {
+        #hud .hb#dashBox { display: flex !important; }
+        #hud #livesBox { display: grid; grid-template-columns: auto auto; column-gap: 8px; align-items: center; }
+        #hud #livesBox > small { grid-column: 1 / -1; }
+        #hud #revs { display: inline-flex !important; gap: 5px; align-items: center; }
+        #hud #revs small { display: none; }
+        #hud .rv { display: inline-block; width: 8px; height: 8px; transform: rotate(45deg); border: 1.5px solid #ff4d8d; opacity: .6; }
+        #hud .rv.on { background: #ff4d8d; opacity: 1; box-shadow: 0 0 5px #ff4d8d; }
+        #hud #dashV { color: #8be9fd; } #hud #dashV.cd { color: #8290ae; }
+      /* üst şeritte de rekor görünsün: skorun yanında, aynı satırda (kutu yüksekliği değişmez) */
+      #hud #scoreBox { display: grid; grid-template-columns: auto auto; column-gap: 8px; align-items: baseline; }
+      #hud #scoreBox > small { grid-column: 1 / -1; }
+      #hud #best { display: inline-block !important; font-size: 12px; color: #8fa3c8; white-space: nowrap; } /* telefondaki gibi: hazır mavi, beklerken soluk */
+      }
+      /* ekran okuyucu için görünmeyen duyuru satırı */
+      .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+      /* Üst şeritte iki grup yokmuş gibi davranır (öğeleri tek sıraya dizilir); sıra: sektör, harita, süre, skor, can, güçler, düğmeler */
+      #railL, #railR { display: contents; }
+      #livesBox { order: 1; } #fx { order: 2; } #snd { order: 3; }
+      @keyframes skor { 0% { transform: scale(1.22); } 100% { transform: scale(1); } }
+      /* Oyun verisi olmayan ekranlarda (menü, anlatım, defter…) göstergeler gizlenir; yer tutmaya devam ederler. */
+      .idle #railL, .idle #scoreBox, .idle #comboBox, .idle #dashBox, .idle #fx { visibility: hidden; }
+      /* Sağ üstteki düğme oyun dışında dişliye dönüşür ve Ayarlar'ı açar. Dişli, düğmenin kendi çerçevesiyle çizilir. */
+      /* Duraklat düğmesi oyun sırasında da dişli/devam kutusuyla aynı boyda: değişince üst çubuk 6 piksel kayıyordu */
+      #btnPause { width: 34px; height: 30px; display: grid; place-items: center; }
+      :is(.gear, .paused) #btnPause img { display: none; }
+      /* Oyunun diğer düğmeleriyle aynı dil: köşesi kırık koyu kutu, ince mavi çerçeve (parlak yuvarlak kutu yerine).
+         Çerçeve: dış katman mavi, içindeki ::before koyu; ikisi de aynı kırık köşeyle kesilir. */
+      :is(.gear, .paused) #btnPause { position: relative; border: 0; border-radius: 0 !important; background: #8be9fd99; box-shadow: none;
+        width: 34px; height: 30px; display: grid; place-items: center;
+        clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+      :is(.gear, .paused) #btnPause::before { content: ''; position: absolute; top: 1.5px; right: 1.5px; bottom: 1.5px; left: 1.5px; background: #0d1630;
+        clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px); }
+      :is(.gear, .paused) #btnPause::after { content: ''; position: relative; width: 56%; height: 66%; opacity: .9;
+        background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238be9fd' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3.2'/%3E%3Cpath d='M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'/%3E%3C/svg%3E"); }
+      .paused #btnPause::after { width: 44%; height: 50%; background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238be9fd'%3E%3Cpath d='M7 4.5v15l12-7.5z'/%3E%3C/svg%3E"); }
+      /* klavye odağı: tarayıcının varsayılan halkası yerine oyunun mavisi */
+      button:focus-visible { outline: 2px solid #8be9fd; outline-offset: 3px; }
+      /* oyunun kendi "hareketi azalt" ayarı da (yalnız cihaz ayarı değil) sayfa geçişlerini durdurur */
+      .calm *, .calm *::before, .calm *::after { animation: none !important; transition: none !important; }
+      .fxi { white-space: nowrap; }
+      .cmb { color: #ff9f1c; font-weight: 700; } .cmb small { font-size: .62em; letter-spacing: .1em; margin-left: 3px; }
+
+      /* TELEFON, YATAY: üst şerit yok. Bilgiler sol kenar çubuğunda, düğmeler ve etkin güçler sağ kenar çubuğunda durur;
+         oyun alanı ekranın tam yüksekliğini kullanır, çubuklar artan bütün yatay alanı doldurur (boş bant kalmaz). */
+      /* Telefon dik tutulursa aynı düzen 90 derece çevrilerek çizilir (aşağıdaki ikinci blok): oyun hep yatay açılır.
+         --sw / --sh: düzenin genişliği ve yüksekliği (dik tutuşta ekranın uzun ve kısa kenarı yer değiştirir). */
+      /* Yatay tutulan iPad de aynı düzeni kullanır (ekran 4:3 olduğu için saha genişliğe sığar, üstte ve altta pay kalır). */
+      @media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (pointer: coarse),
+        (orientation: portrait) and (pointer: coarse) {
+        :root { --gap: 4px; --sw: 100vw; --sh: var(--vh); --ins: max(env(safe-area-inset-left), env(safe-area-inset-right), 0px);
+          --insL: env(safe-area-inset-left, 0px); --insR: env(safe-area-inset-right, 0px);
+          /* --band: sahanın yanında kalan şeridin genişliği · --pw: yön çubuğunun çapı (şeridin görünen bölümüne sığar, geniş şeritte büyür) */
+          --band: calc((var(--sw) - var(--cw)) / 2 - var(--gap));
+          /* --rwL / --rwR: çubukların gerçek genişliği. Şerit geniş olsa da çubuk --rcap'i aşmaz ve sahaya yaslanır (artan yer dışarıda boş kalır). */
+          --rcap: 88px; --pcap: 84px;
+          --rwL: min(var(--rcap), calc(var(--band) - var(--insL) - 12px)); --rwR: min(var(--rcap), calc(var(--band) - var(--insR) - 12px));
+          --pw: clamp(56px, calc(var(--rwR) - 2px), var(--pcap)); /* her kenarın kendi güvenli boşluğu: çubuk içeriği görünen bölümde ortalanır */
+          --cw: min(var(--sw) - 2 * (var(--ins) + var(--rw, 72px)) - 2 * var(--gap), (var(--sh) - var(--padt) - var(--padb)) * 1.6); }
+        /* Üç sütun: sol çubuk | oyun alanı | sağ çubuk. İki çubuk birbirinden bağımsız dikey yığınlardır. */
+        #app { display: grid; grid-template-columns: 1fr var(--cw) 1fr; grid-template-rows: minmax(0, 1fr);
+          column-gap: var(--gap); row-gap: 0; padding: var(--padt) 0 var(--padb); align-items: center; justify-content: stretch; }
+        #railL, #railR { display: flex; flex-direction: column; align-items: stretch; align-self: stretch; grid-row: 1; z-index: 1; min-width: 0; }
+        #railL { grid-column: 1; justify-self: end; width: var(--rwL); margin: 0 6px 0 0; }
+        #railL, #railR { min-height: 0; max-height: calc(var(--sh) - var(--padt) - var(--padb)); }
+        #railR { grid-column: 3; justify-self: start; width: var(--rwR); margin: 0 0 0 6px; padding-bottom: calc(var(--pw) + 22px); overflow: hidden; } /* altta sabit yön çubuğuna yer */
+        #livesBox, #fx, #snd { order: 0; }
+        #app::before, #app::after { content: ''; grid-row: 1 / -1; align-self: stretch; box-sizing: border-box;
+          margin: calc(-1 * var(--padt)) 0 calc(-1 * var(--padb)); background: linear-gradient(#101a36, var(--panel)); }
+        #app::before { grid-column: 1; justify-self: end; width: calc(var(--rwL) + 12px); border-right: 1px solid var(--line); border-left: 1px solid var(--line); }
+        #app::after { grid-column: 3; justify-self: start; width: calc(var(--rwR) + 12px); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+        #stage, #hud { display: contents; }
+        canvas { grid-column: 2; grid-row: 1 / -1; align-self: center; width: var(--cw); border: 1px solid var(--line); border-radius: 6px; }
+        /* Her gösterge çubuğun görünen (çentik dışı) bölümünde ortalanır; aralarında ince çizgi vardır. */
+        .hb { z-index: 1; min-width: 0; align-items: center; text-align: center; gap: 4px; padding: 9px 4px; font-size: 17px; font-weight: 600;
+          white-space: normal; justify-self: stretch; }
+        .hb small { font-size: 11px; letter-spacing: .08em; white-space: nowrap; }
+        .hb > :not(small) { height: auto; min-height: 20px; justify-content: center; }
+        .hb.grow { min-width: 0; flex: none; } #lives { min-width: 0; }
+        .hb { padding: 8px 2px; flex: none; }
+        /* sol çubuk: sektör, harita, süre, kural üstte; canlar en altta */
+        /* SOL ÇUBUK: geminin gösterge paneli. Her gösterge köşesi kırık, camlı bir kutunun içinde durur (sağdaki kutularla aynı dil);
+           ince yatay çizgiler eski kokpit ekranı dokusu verir. */
+        #livesBox { padding-bottom: 6px; }
+        /* yeniden canlanma hakları: canların altında küçük yeşil baklavalar (dolu = kalan, boş = harcanmış) */
+        #revs { gap: 4px 7px; justify-content: center; align-items: center; min-height: 14px !important; margin-top: 3px; flex-wrap: wrap; }
+        #revs small { flex: 0 0 100%; text-align: center; font-size: 11px; } /* "DİRİLME" kendi satırında, baklavalar altında */
+        .rv { width: 9px; height: 9px; transform: rotate(45deg); border: 1.5px solid #ff4d8d; opacity: .6; } /* harcanan hak da seçilsin (.35 zeminde kayboluyordu) */
+        .rv.on { background: #ff4d8d; opacity: 1; box-shadow: 0 0 6px #ff4d8d; }
+        /* her gösterge çubuktaki payını doldurur ve içeriği kendi kutusunda dikeyde ortalanır: yazılar ayırıcı çizgilere yapışmaz */
+        #railL { justify-content: space-between; }
+        #railL > .hb { flex: 1 1 auto; justify-content: center; margin: 0 0 5px; padding: 5px 2px; border: 1px solid #8be9fd4d;
+          background: repeating-linear-gradient(0deg, #8be9fd0a 0 1px, transparent 1px 4px), linear-gradient(180deg, #16284f, #0b1430);
+          box-shadow: inset 0 0 12px #8be9fd14;
+          clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+        #railL > .hb:last-child { margin-bottom: 0; }
+        #railL > #livesBox { border-color: #ff4d8d66; background: repeating-linear-gradient(0deg, #ff4d8d0a 0 1px, transparent 1px 4px), linear-gradient(180deg, #2a1232, #120a1e); } /* canlar: skor kutusuyla aynı pembe ton */
+        #railL > #ruleBox { border-color: #ffb38a66; } /* sektör kuralı: uyarı tonu */
+        /* atılma: hazır olunca mavi, beklerken soluk; kutuya dokunmak da atılır */
+        /* dokunulabildiği belli olsun: göstergelerden farklı olarak köşesi kırık, çerçeveli bir düğme */
+        /* skor kutusuyla aynı ölçü ve aynı kırık köşe: iki kutu alt alta tek hizada durur */
+        #dashBox { padding: 9px 2px 8px; margin: 0 0 8px; gap: 3px; touch-action: none; border: 1px solid #8be9fdcc; background: #8be9fd24;
+          clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+        #hud #dashV { font-size: 13px; font-weight: 700; color: #8be9fd; letter-spacing: .04em; } #hud #dashV.cd { color: #8290ae; }
+        #dashBox:has(#dashV.cd) { border-color: #8be9fd40; background: #8be9fd0a; } /* beklerken söner: basılabildiği an belli olsun */
+        #lives .ic { height: 15px; margin: 0 .5px; } /* üç kalp 60 piksellik çubuğa sığar */
+        /* harita oranı: yatayda çubuk yerine halka; dolan yay yüzdeyi, beyaz çentik hedefi gösterir */
+        #pctbar { width: 56px; height: 56px; min-height: 56px; border-radius: 50%; overflow: visible; margin: 2px auto 0;
+          background: conic-gradient(#ff4d8d calc(var(--p, 0) * 1%), #18264a 0); box-shadow: 0 0 10px #ff4d8d44; }
+        #pctbar::before { content: ''; position: absolute; inset: 6px; border-radius: 50%; background: #0b1226; }
+        #pctfill { display: none; }
+        #pctmark { left: calc(50% - 1px) !important; top: -2px; bottom: auto; height: 10px; opacity: 1; border-radius: 1px;
+          transform-origin: 1px 30px; transform: rotate(calc(var(--t, 75) * 3.6deg)); }
+        #pcttxt { flex-direction: column; font-size: 15px; font-weight: 700; padding: 0; gap: 1px; text-shadow: none; }
+        #pcttxt .tgt { font-size: 11px; font-weight: 500; color: #8fa3c8; }
+        /* sağ çubuk: duraklat en üstte, altında skor ve etkin güçler; ses düğmeleri altta */
+        /* sağ çubuk, yukarıdan aşağı: duraklat · skor · kombo · etkin güçler; hepsi aynı eksende ortalanır */
+        #snd { display: flex; justify-content: center; order: -1; padding: 6px 0 4px; }
+        #snd button { display: grid; place-items: center; }
+        #btnPause { width: 52px; height: 46px; }
+        #btnPause img { height: 37px; }
+        /* skor: büyük ve parlak; altında en yüksek skor. Uzun sayılar küçülerek sığar, artınca kısa bir an büyür. */
+        /* Skor diğer göstergelerden ayrışır: kendi zemini ve pembe çerçevesi olan, köşesi kırık bir kutu. */
+        #scoreBox { margin: 6px 0 8px; padding: 9px 2px 8px; gap: 3px; border: 1px solid #ff4d8d88;
+          background: linear-gradient(160deg, #3a1235 0%, #1c0c26 55%, #120a1e 100%);
+          box-shadow: 0 0 12px #ff4d8d33, inset 0 0 14px #ff4d8d1f;
+          clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+        #scoreBox small { color: #ff9cc0; }
+        #score { min-width: 0; font-size: 22px; font-weight: 800; letter-spacing: -.02em; line-height: 1; text-shadow: 0 0 12px #ff4d8d99; }
+        /* data-l: biçimlenmiş skorun karakter sayısı ("12.345" = 6). Telefonun 72 piksellik çubuğuna sığacak boylar. */
+        #score[data-l="6"] { font-size: 18px; } #score[data-l="7"] { font-size: 15px; } #score[data-l="8"] { font-size: 13px; }
+        #score[data-l="9"] { font-size: 12px; } #score[data-l="10"] { font-size: 11px; }
+        #score.bump { animation: skor .28s ease-out; }
+        #best { font-size: 11px; font-weight: 500; color: #8fa3c8; letter-spacing: .04em; min-height: 12px !important; }
+        #btnSfx, #btnMusic { display: none !important; } /* ses ayarları Ayarlar ekranında */
+        /* sabit yön çubuğu: sağ altta, başparmağın altında. Oyun dışında soluk durur. */
+        /* Izgaranın dışında konumlanır: satır yüksekliklerini büyütüp düzeni taşırmasın. Sağ çubuğun ortasına hizalanır. */
+        #app { position: relative; }
+        #pad { display: block !important; position: absolute; z-index: 1; width: var(--pw); height: var(--pw); border-radius: 50%;
+          right: calc(var(--band) - 6px - var(--rwR) + (var(--rwR) - var(--pw)) / 2); bottom: calc(var(--padb) + 10px); /* tam ortası: (çubuk bandı + güvenli boşluk) / 2 */ /* çubuğun görünen bölümünde ortalanır ve ondan geniş değildir: sahanın çizgisine binmez */
+          background: url(img/ui/ring.png) center / contain no-repeat; opacity: .3; transition: opacity .15s; }
+        .play #pad { opacity: .75; } #pad.on { opacity: 1; }
+        /* dört yön oku: çubuğun ne işe yaradığı bir bakışta anlaşılsın */
+        #pad::before { content: ''; position: absolute; inset: 9%; opacity: .7;
+          background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%238be9fd' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M41 15l9-9 9 9M41 85l9 9 9-9M15 41l-9 9 9 9M85 41l9 9-9 9'/%3E%3C/svg%3E") center / contain no-repeat; }
+        .idle #pad, html:not(.live) #pad { opacity: 0; pointer-events: none; } /* oyun dışında yön çubuğu görünmez */
+        :is(.gear, .paused) #btnPause { width: 52px; height: 46px; border-radius: 9px; }
+        /* SOLAK DÜZEN (Ayarlar): iki çubuk yer değiştirir; yön çubuğu sol alta gelir */
+        .lefty #railL { grid-column: 3; justify-self: start; width: var(--rwR); margin: 0 0 0 6px; }
+        .lefty #railR { grid-column: 1; justify-self: end; width: var(--rwL); margin: 0 6px 0 0; }
+        .lefty #pad { right: auto; left: calc(var(--band) - 6px - var(--rwL) + (var(--rwL) - var(--pw)) / 2); }
+        .lefty #railL { padding-bottom: 0; }
+        #padKnob { position: absolute; left: 50%; top: 50%; width: 42%; height: 42%; margin: -21%; border-radius: 50%;
+          background: radial-gradient(circle at 35% 30%, #e6fbff, #5fd0e8 45%, #1d6f8a); box-shadow: 0 0 12px #8be9fd; }
+        /* kenar çubuğuna özgü göstergeler */
+        span.ro { display: inline-flex !important; } .hb.ro { display: flex !important; }
+        /* sektör ilerlemesi: beş nokta (geçilen dolu, şimdiki parlak, sonuncusu patron) */
+        .haspips #lvl { display: none; }
+        #pips { gap: 3px; align-items: center; justify-content: center; }
+        .pip { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #4a6aa5; }
+        .pip.done { background: #8be9fd; border-color: #8be9fd; }
+        .pip.cur { background: #ff4d8d; border-color: #ff4d8d; box-shadow: 0 0 7px #ff4d8d; }
+        .pip.boss { border-radius: 1px; transform: rotate(45deg); width: 7px; height: 7px; margin-left: 2px; }
+        /* süre: hedef süre küçük yazıyla, altında üç yıldız (bitir · sürede bitir · ölmeden bitir) */
+        #par { font-size: 11px; font-weight: 500; color: #8fa3c8; margin-left: 0; align-items: flex-end; }
+        #timeBox > span:not(#stars3) { display: flex; flex-direction: column; align-items: center; line-height: 1.05; } /* hedef süre, sürenin altında: dar çubuğa sığar */
+        #stars3 { gap: 3px; justify-content: center; }
+        #stars3 img { height: 15px; width: auto; } #stars3 img.off { opacity: .3; filter: grayscale(1); }
+        /* sektör kuralı: adı ve sıradaki olaya kalan süre */
+        #ruleBox.hide { display: none !important; } /* kuralı olmayan sektörde boş kutu durmaz */ #comboBox.hide { display: none !important; }
+        #ruleV { font-size: 15px; color: #ffb38a; } #ruleV.now { color: #ff5d73; } #ruleV.off { color: #3ddc97; font-size: 12px; }
+        /* kombo: çarpan ve kapanmasına kalan süreyi gösteren çubuk */
+        #comboBox { flex-direction: column; align-items: center; gap: 3px; min-height: 24px !important; } /* skor kutusunun içinde: kombo sürerken "en iyi" satırının yerini alır */
+        #scoreBox.cmb #best { display: none !important; }
+        #comboBox small { display: none; } /* yer kazanmak için başlık yok: "×1.25 KOMBO" tek satır */
+        #comboV { color: #ff9f1c !important; font-size: 15px; white-space: nowrap; }
+        #comboV { flex-direction: column; line-height: 1; gap: 2px; } /* telefonda çarpan üstte, "KOMBO" altında: dar çubuğa sığar */
+        #comboV small { display: block; font-size: 11px; letter-spacing: .1em; margin-left: 0; color: #ff9f1c; }
+        #comboBar { width: 46px; height: 5px !important; min-height: 5px !important; border-radius: 3px; background: #18264a; overflow: hidden; justify-content: flex-start !important; }
+        #comboFill { display: block; height: 100%; width: 0; background: #ff9f1c; border-radius: 3px; }
+        #fx .cmb { display: none !important; }
+        #fx { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 4px;
+          margin: 8px 0 0; font-size: 14px; font-weight: 600; } /* iki sütun: yön çubuğuna taşmasın */
+        #fx .fxi { display: flex; align-items: center; gap: 1px; min-width: 0; justify-content: center; padding: 2px 3px; font-size: 13px;
+          border: 1px solid var(--line); background: #0e1730; /* yuvarlak köşe yerine oyunun kırık köşesi */
+          clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px); }
+        #fx .fxi.bad { border-color: #7a2f3a; }
+        /* Taşan gösterge çubuğun dışına çıkmaz (alttaki canlar ekranın dışına itilmesin) */
+        #railL { overflow: hidden; } #railL > .hb { min-height: 0; }
+        /* KISA EKRAN (Safari'nin araç çubuğu açıkken telefon): göstergeler sıkışır, halka küçülür */
+        @media (orientation: landscape) and (max-height: 350px), (orientation: portrait) and (max-width: 350px) { /* dik tutuşta düzenin yüksekliği ekranın genişliğidir */
+          .hb { padding: 4px 2px; gap: 2px; font-size: 15px; } .hb small { font-size: 11px; }
+          #pctbar { width: 54px; height: 54px; min-height: 54px; } #pctbar::before { inset: 6px; }
+          #pctmark { height: 9px; transform-origin: 1px 29px; } #pcttxt { font-size: 15px; }
+          #lives .ic { height: 16px; } #stars3 img { height: 12px; }
+          #scoreBox { margin: 3px 0 4px; padding: 6px 2px 5px; } #btnPause { height: 42px; } #btnPause img { height: 34px; }
+          #railL > .hb { margin-bottom: 3px; padding: 3px 2px; } #revs { margin-top: 1px; gap: 2px 7px; } #livesBox { padding-bottom: 5px; }
+          #dashBox { padding: 4px 2px; } #comboBox { padding: 3px 0 4px; }
+        }
+      }
+
+      /* DİK TUTULAN TELEFON: "yan çevir" uyarısı yerine oyun yan çevrilmiş olarak açılır. Düzenin solu ekranın üstüne,
+         sağı altına denk gelir; güvenli boşluklar da buna göre yer değiştirir. Dokunuş konumları main.ts'te çevrilir. */
+      @media (orientation: portrait) and (pointer: coarse) {
+        /* .norot: iPad'de bölünmüş ekran (cihaz yatay, pencere dar ve uzun) — orada düzen çevrilmez (main.ts: syncRot) */
+        :root:not(.norot) { --sw: var(--vh); --sh: 100vw;
+          --ins: max(env(safe-area-inset-top), env(safe-area-inset-bottom), 0px);
+          --insL: env(safe-area-inset-top, 0px); --insR: env(safe-area-inset-bottom, 0px);
+          --padt: max(var(--gap), env(safe-area-inset-right)); --padb: max(var(--gap), env(safe-area-inset-left)); }
+        :root:not(.norot) #app { position: fixed; top: 0; left: 0; width: var(--vh); height: 100vw;
+          transform-origin: 0 0; transform: translateX(100vw) rotate(90deg); }
+      }
+
+      /* YATAY iPAD: kenar çubukları genişler, göstergeler ve yön çubuğu büyür (ekran büyük, göz daha uzak). */
+      @media (orientation: landscape) and (pointer: coarse) and (min-height: 501px), (orientation: portrait) and (pointer: coarse) and (min-width: 501px) {
+        :root { --rw: 112px; --gap: 8px; --rcap: 200px; --pcap: 96px; }
+        .hb { font-size: 21px; padding: 12px 2px; gap: 6px; } .hb small { font-size: 12px; }
+        #pctbar { width: 88px; height: 88px; min-height: 88px; } #pctbar::before { inset: 9px; }
+        #pctmark { height: 13px; transform-origin: 1px 46px; } #pcttxt { font-size: 23px; } #pcttxt .tgt { font-size: 12px; }
+        #par { font-size: 12px; } #stars3 img { height: 19px; } #lives .ic { height: 25px; }
+        .pip { width: 11px; height: 11px; } .pip.boss { width: 10px; height: 10px; }
+        #btnPause { width: 56px; height: 46px; } #btnPause img { height: 37px; }
+        #score { font-size: 32px; } #score[data-l="5"] { font-size: 29px; } #score[data-l="6"] { font-size: 26px; } #score[data-l="7"] { font-size: 23px; } #score[data-l="8"] { font-size: 20px; } #score[data-l="9"] { font-size: 18px; }
+        /* geniş kenar çubukları boş kalmasın: düşman türü ve sahip olunan yükseltmeler */
+        .hb.tab { display: flex !important; } .idle .hb.tab { visibility: hidden; }
+        #foe { font-size: 15px; line-height: 1.15; } #upsBox { border-top: 1px solid #1d2c4f; margin-top: 8px; flex: 0 1 auto; min-height: 0; overflow: hidden; justify-content: flex-start; } /* kısa ekranda yön çubuğunun üstüne taşmaz, kırpılır */
+        /* her yükseltme köşesi kırık küçük bir kutu: solunda kendi rengi, sağında düzeyi (yükseltme kartlarıyla aynı dil) */
+        #upsList { display: flex; flex-direction: column; align-items: stretch; gap: 5px; width: 100%; padding: 0 4px; font-size: 12px; font-weight: 600; color: #dbe4f5; line-height: 1.15; }
+        #upsList span { display: flex; justify-content: space-between; align-items: center; gap: 4px; padding: 6px 6px 6px 8px; text-align: left;
+          background: linear-gradient(90deg, rgba(139,233,253,.13), rgba(139,233,253,.03)); border: 1px solid #24406e; border-left: 3px solid var(--c, #8be9fd);
+          clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%); }
+        #upsList span.yok { justify-content: center; background: none; border: 0; clip-path: none; }
+        #upsBox small { letter-spacing: .03em; } #upsList b { color: #ff4d8d; } #upsList .yok { color: #56627d; }
+        #best { font-size: 12px; } #dashV { font-size: 16px; } #comboV { font-size: 18px; flex-direction: row; gap: 0; } #comboV small { display: inline; margin-left: 4px; } #comboBar { width: 74px; }
+        #score[data-l="10"] { font-size: 16px; }
+        #fx .fxi { font-size: 16px; padding: 3px 5px; }
+        #railR { padding-bottom: 150px; }
+        :is(.gear, .paused) #btnPause { width: 52px; height: 46px; }
+        /* sahanın üstünde kalan boş payda logo durur (bant boş kalmasın) */
+        #app { background: url(img/ui/logo.svg) center max(18px, calc((var(--sh) - var(--cw) / 1.6) / 4 - 22px)) / 250px auto no-repeat; }
+        .idle #app { background-image: none; } /* menüde logo zaten sahnenin içinde: iki kez görünmesin */
+        /* sahanın altındaki boş payda bölüm adı durur */
+        #foot { display: block; position: absolute; left: 50%; transform: translateX(-50%); width: calc(var(--cw) - 130px); text-align: center; pointer-events: none;
+          bottom: max(14px, calc((var(--sh) - var(--cw) / 1.6) / 4 - 10px)); font: 700 15px/1.3 'Oxanium Variable', system-ui, sans-serif;
+          letter-spacing: .1em; color: #7fa6d6; text-shadow: 0 0 12px rgba(139,233,253,.35); }
+        .idle #foot { display: none; }
+        /* çubuk kenar çubuğundan taşıp sahanın üstüne binmesin: çubuk genişliği kadar */
+        #pad { bottom: max(28px, calc(var(--padb) + 20px)); }
+      }
+
+      /* dokunmatik yön çubuğu: parmağın altında belirir */
+      #stick { position: fixed; z-index: 5; width: 124px; height: 124px; margin: -62px 0 0 -62px; border-radius: 50%;
+        pointer-events: none; opacity: 0; transition: opacity .12s;
+        background: url(img/ui/ring.png) center / contain no-repeat; }
+      #stick.on { opacity: .8; }
+      #knob { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #e6fbff, #5fd0e8 45%, #1d6f8a); box-shadow: 0 0 14px #8be9fd; }
+      /* telefon dik tutulursa oyun alanı çok küçülür */
+      #rotate { display: none; position: fixed; inset: 0; z-index: 10; background: #060912; align-items: center;
+        justify-content: center; text-align: center; font-size: 20px; line-height: 1.5; padding: 24px; color: #9fe6ff; }
+
+      .card { background: linear-gradient(#101a36, var(--panel)); border: 1px solid var(--line); border-radius: 8px;
+        padding: 10px 12px; font-size: 14px; min-height: 0; }
+      .card.grow { flex: 1; overflow: hidden;
+        touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none;
+        -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+      .card h3 { margin: 0 0 8px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #9fe6ff; font-weight: 700; }
+      .row { display: flex; align-items: center; gap: 6px; padding: 3px 0; }
+      .row span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .row b { color: #ff4d8d; font-variant-numeric: tabular-nums; }
+      .muted { color: #6f7b96; }
+      .keys { color: #b9c3d9; line-height: 1.7; }
+      .keys kbd { font: inherit; background: #1a2748; border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; color: #e6fbff; }
+      /* sistemde "Hareketi azalt" açıksa arayüz geçişleri ve büyüme efektleri kapanır */
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+    </style>
+    <script type="module" crossorigin src="./assets/index-BABqzzoM.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-57Q_tWuN.css">
+  </head>
+  <body>
+    <div id="app">
+      <aside class="side">
+        <div class="card">
+          <h3 data-en="Level">Bölüm</h3>
+          <div class="row"><span data-en="Enemy">Düşman</span><b id="sEnemy"></b></div>
+          <div class="row"><span data-en="Target time">Hedef süre</span><b id="sPar"></b></div>
+          <div class="row"><span data-en="Combo">Kombo</span><b id="sCombo"></b></div>
+          <div class="row"><span data-en="High score">En yüksek skor</span><b id="sHi"></b></div>
+          <div class="row"><span data-en="Dash">Atılma</span><b id="sDash"></b></div>
+          <div class="row"><span data-en="Revives">Dirilme hakkı</span><b id="sRev"></b></div>
+        </div>
+        <div class="card grow keys">
+          <h3 data-en="Keys">Tuşlar</h3>
+          <div data-en-html="&lt;kbd&gt;←↑↓→&lt;/kbd&gt; / &lt;kbd&gt;WASD&lt;/kbd&gt; move"><kbd>←↑↓→</kbd> / <kbd>WASD</kbd> hareket</div>
+          <div data-en-html="&lt;kbd&gt;P&lt;/kbd&gt; pause"><kbd>P</kbd> duraklat</div>
+          <div data-en-html="&lt;kbd&gt;M&lt;/kbd&gt; music"><kbd>M</kbd> müzik</div>
+          <div data-en-html="&lt;kbd&gt;N&lt;/kbd&gt; sound effects"><kbd>N</kbd> efekt sesleri</div>
+          <div data-en-html="&lt;kbd&gt;Space&lt;/kbd&gt; dash (on the edge) / confirm"><kbd>Boşluk</kbd> atıl (kenarda) / onayla</div>
+        </div>
+      </aside>
+
+      <div id="sr" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+      <div id="srBtns" class="sr-only" role="group" aria-label="Oyun düğmeleri" data-en-label="Game buttons"></div>
+      <main id="stage">
+        <div id="hud">
+          <!-- Üst şeritte (bilgisayar) iki grup tek sıra gibi davranır; yatay telefonda sol ve sağ kenar çubuğu olurlar. -->
+          <div id="railL">
+            <div class="hb" id="lvlBox"><small id="lvlcap" data-en="SECTOR">SEKTÖR</small><span id="lvl"></span><span id="pips" class="ro"></span></div>
+            <div class="hb grow" id="pctBox"><small data-en="MAP">HARİTA</small><div id="pctbar"><div id="pctfill"></div><div id="pctmark"></div><div id="pcttxt"></div></div></div>
+            <div class="hb" id="timeBox"><small data-en="TIME">SÜRE</small><span><span id="time"></span><span id="par" class="ro"></span></span><span id="stars3" class="ro"></span></div>
+            <div class="hb tab" id="foeBox"><small data-en="ENEMY">DÜŞMAN</small><span id="foe"></span></div>
+            <div class="hb ro" id="ruleBox"><small id="ruleCap"></small><span id="ruleV"></span></div>
+            <div class="hb" id="livesBox"><small data-en="LIVES">CAN</small><span id="lives"></span><span id="revs" class="ro" title="Dirilme hakkı" data-en-title="Revives"></span></div>
+          </div>
+          <div id="railR">
+            <div class="hb" id="scoreBox"><small data-en="SCORE">SKOR</small><b id="score">0</b><span id="best" class="ro"></span><span id="comboBox" class="ro hide"><b id="comboV"></b><span id="comboBar"><i id="comboFill"></i></span></span></div>
+            <div class="hb ro" id="dashBox"><small data-en="DASH">ATILMA</small><b id="dashV" data-en="READY">HAZIR</b></div>
+            <span id="fx"></span>
+            <div class="hb tab" id="upsBox"><small data-en="UPGRADES">YÜKSELTMELER</small><span id="upsList"></span></div>
+            <span id="snd"><button id="btnSfx" title="Efekt sesleri (N)" data-en-title="Sound effects (N)"><img src="./img/ui/btn_sfx.png" alt="Efekt sesleri" data-en-alt="Sound effects" /></button><button id="btnMusic" title="Müzik (M)" data-en-title="Music (M)"><img src="./img/ui/btn_music.png" alt="Müzik" data-en-alt="Music" /></button><button id="btnPause" title="Duraklat (P)"><img src="./img/ui/btn_pause.png" alt="Duraklat" data-en-alt="Pause" /></button></span>
+          </div>
+          <div id="pad" class="ro"><div id="padKnob"></div></div>
+        </div>
+        <canvas id="game" role="img" aria-label="Snareline oyun alanı" data-en-label="Snareline game area"></canvas>
+        <div id="foot"></div>
+      </main>
+
+      <aside class="side">
+        <div class="card">
+          <h3 data-en="Active power-ups">Etkin güçlendirmeler</h3>
+          <div id="sFx"></div>
+        </div>
+        <div class="card grow">
+          <h3 data-en="Upgrades">Yükseltmeler</h3>
+          <div id="sUps"></div>
+        </div>
+      </aside>
+    </div>
+    <div id="stick"><div id="knob"></div></div>
+    <div id="rotate" data-en-html="Turn your phone sideways&lt;br /&gt;The game is played in landscape">Telefonu yan çevir<br />Oyun yatay ekranda oynanır</div>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "Snareline",
+  "short_name": "Snareline",
+  "description": "Draw your line, capture the area, reveal the map.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#060912",
+  "theme_color": "#060912",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
